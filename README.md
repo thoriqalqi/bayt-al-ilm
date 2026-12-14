@@ -1,23 +1,24 @@
-# Bayt Al-‘Ilm · Museum Islam 3D
+# Bayt Al-‘Ilm · Museum pesantren 3D
 
 [Masuk museum](https://bayt-al-ilm-labs.vercel.app)
 
-Aplikasi pembelajaran visual untuk santri. Galeri 36 × 60 unit memuat sembilan peraga dengan 29 titik penjelasan. Semua model dibuat secara prosedural di Three.js. Skala, ornamen dan bentuk bersifat ilustratif. Materi wudu merujuk QS Al-Ma’idah ayat 6 dan perlu ditinjau pengajar sebelum digunakan di kelas.
+Aula dengan 12 pintu menuju ruang belajar. Setiap ruang menggunakan arsitektur bersama yang dimuat sesuai pilihan. Ada 36 panel dengan 108 bagian bacaan serta 9 model ilustratif dengan 29 titik keterangan. Materi pengantar ini perlu ditinjau pengajar sesuai kitab, kurikulum dan mazhab setempat. Belajar tajwid tetap memerlukan contoh pelafalan guru.
 
 ## Navigasi
+- Gunakan analog atau WASD dan geser layar untuk melihat sekeliling.
+- Dekati bagian depan pintu, ketuk pintu atau gunakan menu 12 Ruang.
+- Di ruang belajar, pilih panel atau buka Materi. Pilih angka untuk membaca bagian terkait. Geser model untuk memutar. Escape atau Kembali menutup pembaca.
+- Pilih Aula untuk kembali ke ruang utama.
 
-- Tarik analog atau tekan WASD untuk berjalan. Geser latar untuk melihat sekeliling.
-- Pilih objek atau buka Koleksi. Geser untuk memutar model, lalu pilih nomor atau panah untuk membaca penjelasan.
-- Tekan Kembali atau Escape untuk kembali ke posisi semula.
+## Isi
+Tauhid, Mutholaah, Mahfuzot, Hadist, Balaghoh, Nahwu, Sorof, Tajwid, Fiqih, Ushulul Fiqih, Tafsir dan Bahasa Arab. Koleksi lama tersebar di beberapa bidang. Model dan ornamen bersifat ilustratif. Tampilan WebGL 2 tidak membutuhkan kamera, akun atau headset.
 
-Tampilan inspeksi bergaya AR menggunakan proyeksi WebGL 2 di layar biasa. Tidak memerlukan kamera, headset, akun, atau penyimpanan data belajar.
+## Catatan materi
+Rujukan ayat disertakan di panel terkait. Bacaan Mutholaah dan contoh tata bahasa disusun untuk latihan. Mahfuzot berisi pepatah. Penggalan hadis dapat diperiksa di Sahih al-Bukhari [1](https://sunnah.com/bukhari:1), [10](https://sunnah.com/bukhari:10) dan [6018](https://sunnah.com/bukhari:6018). Panel Tafsir adalah pengantar tadabur.
 
 ## Pengembangan
+Pakai Node 22.12+, jalankan npm ci dan npm run dev. Bangun dengan npm run build dan sajikan folder dist. Data pembelajaran berada di lessons.js. Geometri, pencahayaan, navigasi dan peraga ada di main.js. Gaya dan kontrol berada di index.html.
 
-Gunakan Node 22.12+ dan jalankan `npm ci`, lalu `npm run dev`. Untuk produksi jalankan `npm run build` dan sajikan folder dist.
+Untuk membuat ulang arsip jalankan `mkdir -p public && zip public/bayt-al-ilm.zip index.html main.js lessons.js package*.json README.md LICENSE .gitignore`.
 
-Tambahkan objek lewat exhibit() di main.js. Setiap bagian berisi judul, teks dan koordinat lokal x, y, z. Untuk perubahan materi sertakan rujukan dan minta tinjauan pengajar.
-
-Buat ulang arsip sumber dengan `mkdir -p public && zip public/bayt-al-ilm.zip index.html main.js package*.json README.md LICENSE .gitignore` sebelum rilis.
-
-MIT. Three.js menggunakan lisensi MIT milik para kontributornya.
+MIT. Three.js beserta Reflector menggunakan lisensi MIT milik kontributornya.

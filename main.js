@@ -5,8 +5,8 @@ const renderer=new T.WebGLRenderer({antialias:true}),canvas=renderer.domElement
 document.body.append(canvas)
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.4))
 scene.background=new T.Color(0xf9e4bf)
-scene.add(new T.HemisphereLight(0xfff7e6,0xffcfac,1.65))
-const sun=new T.DirectionalLight(0xffedce,2.1)
+scene.add(new T.HemisphereLight(0xfff7e6,0xc6af97,1.05))
+const sun=new T.DirectionalLight(0xffedce,1.78)
 sun.position.set(-6,9,4);scene.add(sun)
 const gold=0xe4b25e,ivory=0xf4e3c8,green=0x125451,ink=0x092d32,black=0x191b24
 function mesh(parent,geometry,color,x,y,z){
@@ -61,7 +61,7 @@ function pattern(bg,line){
  })
 }
 const tiles=texture(c=>{
- c.fillStyle='#b5a692';c.fillRect(0,0,512,512)
+ c.fillStyle='#837d77';c.fillRect(0,0,512,512)
  for(let i=0;i<150;i++){
  c.strokeStyle='rgba(255,244,211,.045)';c.lineWidth=Math.random()*6;c.beginPath()
  for(let y=0;y<=512;y+=4)c.lineTo(i*5-100+Math.sin(y*.021+i*.1)*24+y*.25+Math.random()*6,y)
@@ -79,7 +79,7 @@ function plane(p,map,x,y,z,w,h,flat=false,glow=false){
  return o
 }
 const hall=group(scene),arch=group(hall)
-scene.fog=new T.FogExp2(0x234243,.026)
+scene.fog=new T.FogExp2(0x132e39,.034)
 scene.background=new T.Color(0x0a2228)
 const glass=pattern('#d6964a','#fff5c2'),jade=pattern('#073237','#286364'),rug=pattern('#114449','#347369')
 jade.repeat.set(2,3);glass.repeat.set(1,2);rug.repeat.set(1,14)
@@ -131,7 +131,7 @@ for(const z of [-20,0,20]){
  for(const r of [2.7,3,4.6,5,7,7.3])ring(arch,gold,0,12.6,z,r,.06).rotation.x=pi/2
  for(let k=0;k<12;k++)lamp(arch,3.5*Math.sin(k*pi/6),9,z+3.5*Math.cos(k*pi/6))
  ring(arch,gold,0,9.5,z,3.5,.11).rotation.x=pi/2
- const light=new T.PointLight(0xffdda1,110,22);light.position.set(0,7,z);hall.add(light)
+ const light=new T.PointLight(0xffdda1,175,22);light.position.set(0,7,z);hall.add(light)
 }
 batch(arch)
 const exhibits=[]
@@ -150,9 +150,6 @@ function exhibit(name,category,x,z,parts,build,angle=0){
  const i=exhibits.length
  const tag=document.createElement('button');tag.className='tag';tag.textContent=name
  tag.onclick=()=>openModel(i);$('#tags').append(tag)
- const option=document.createElement('button')
- option.innerHTML='<small>0'+(i+1)+'</small>'+name+'<span>↗</span>'
- option.onclick=tag.onclick;$('nav').append(option)
  exhibits.push({name,category,stand,model,parts,angle,tag,center,top:bounds.max.y+.9})
 }
 const silk=pattern('#10121a','#212330')
@@ -315,6 +312,202 @@ exhibit('Astrolab','Ilmu falak · Instrumen',7,-25,[
  }
  ball(m,ink,0,1.38,.2,.107);ring(m,gold,0,2.87,0,.2,.048)
 })
+import {rooms} from './lessons.js'
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
+const marble=new Reflector(new T.PlaneGeometry(36,60),{textureWidth:512,textureHeight:512,color:0x999999,clipBias:.002})
+marble.rotation.x=-pi/2;marble.position.y=.003;marble.material.transparent=true
+marble.material.fragmentShader=marble.material.fragmentShader.replace('color ), 1.0','color ), 0.32')
+hall.add(marble)
+const glowMap=texture(c=>{
+ const gradient=c.createRadialGradient(256,256,0,256,256,256)
+ for(const [stop,color] of [[0,'#fff7bf'],[.13,'#ffbf6780'],[.48,'#f7983e25'],[1,'#ff883300']])gradient.addColorStop(stop,color)
+ c.fillStyle=gradient;c.fillRect(0,0,512,512)
+},512)
+const glowMat=new T.SpriteMaterial({map:glowMap,blending:T.AdditiveBlending,depthWrite:false})
+function halo(parent,x,y,z,size){
+ const glow=new T.Sprite(glowMat);glow.scale.setScalar(size);glow.position.set(x,y,z);parent.add(glow)
+}
+for(const z of [-20,0,20]){
+ for(let k=0;k<12;k++)halo(hall,3.5*Math.sin(k*pi/6),9,z+3.5*Math.cos(k*pi/6),4.4)
+}
+function inscription(parent,text,sub,bg,y,z,w,h){
+ const map=texture((c,n)=>{
+ c.scale(n/512,n/512);n=512
+ c.fillStyle=bg;c.fillRect(0,0,n,n)
+ c.strokeStyle='#dcb676';c.lineWidth=4;c.strokeRect(6,7,n-12,n-14)
+ c.save();c.scale(1,w/h);c.fillStyle='#ffe7ac';c.textAlign='center';c.textBaseline='middle'
+ c.font='52px Georgia, serif';c.fillText(text,n/2,n*h/w*(sub?.34:.5),460)
+ if(sub){c.font='44px "Noto Naskh Arabic",serif';c.fillText(sub,n/2,n*h/w*.72,445)}
+ c.restore()
+ },sub?512:384)
+ plane(parent,map,0,y,z,w,h,false,true)
+}
+const hub=group(hall),sphere=group(hub,0,0,10)
+plane(sphere,shadow,0,.03,0,10,10,true,true)
+for(const [y,r,h,c] of [[.12,3.2,.24,ink],[.26,3.1,.06,gold],[.48,2.88,.42,green],[.74,2.93,.09,gold],[.84,2.8,.11,ink],[1,1.55,.25,bronze],[1.24,1.25,.26,gold]])
+ cyl(sphere,c,0,y,0,r,h,80)
+for(let j=0;j<6;j++){
+ const orbit=ring(sphere,j%2?bronze:gold,0,3.93,0,2.25+j*.12,j===5?.085:.043,96)
+ orbit.rotation.set(j*.38,.3+j*.51,j*.21)
+}
+for(let k=0;k<36;k++){
+ const a=k*pi/18
+ ball(sphere,gold,2.86*Math.cos(a),3.93+2.86*Math.sin(a),0,k%3?.052:.12)
+}
+const core=mesh(sphere,new T.IcosahedronGeometry(1.39,1),teal,0,3.93,0)
+core.material.flatShading=true
+const net=new T.LineSegments(new T.EdgesGeometry(core.geometry),new T.LineBasicMaterial({color:gold}))
+net.position.copy(core.position);sphere.add(net)
+for(let k=0;k<8;k++){
+ const a=k*pi/4
+ halo(sphere,2.84*Math.cos(a),3.93+2.84*Math.sin(a),.18,1.45)
+}
+batch(sphere)
+const portals=rooms.map(([name,ar,tint],i)=>{
+ const side=i%2?1:-1,gate=group(hub,side*8.65,0,16-Math.floor(i/2)*7.7)
+ gate.rotation.y=-side*1.1
+ const frame=group(gate)
+ box(frame,ink,0,3.15,0,5,6.3,.8)
+ const enamel=pattern(tint,'#997043')
+ plane(gate,enamel,0,2.85,.44,3.95,5.5)
+ for(const s of [-1,1]){
+  pillar(frame,s*2.38,0)
+  box(frame,gold,s*2,2.88,.47,.09,5.76,.1)
+  box(frame,bronze,s*.08,2.72,.5,.06,5.4,.08)
+  ring(frame,gold,s*.35,2.2,.54,.18,.044)
+  lamp(frame,s*2.4,4.55,1)
+  halo(gate,s*2.4,4.55,1.28,3.6)
+ }
+ for(const r of [2,2.35,2.55])mesh(frame,new T.TorusGeometry(r,r===2.35?.26:.065,8,40,pi),r===2.35?ink:gold,0,5.8,.44)
+ const crown=cyl(frame,ink,0,5.8,.04,2.2,.76,48);crown.rotation.x=pi/2
+ for(const a of [0,pi/4])ring(frame,gold,0,6.65,.55,.78,.045,4).rotation.z=a
+ ring(frame,gold,0,6.65,.55,.55,.027,8)
+ inscription(gate,name,ar,tint,4.25,.58,3.88,1.65)
+ for(const z of [.6,1])box(frame,bronze,0,.07,z,5.5,.14,.55)
+ plane(gate,shadow,0,.025,0,9,7,true,true)
+ batch(frame)
+ const tag=document.createElement('button');tag.className='tag';tag.textContent=name+'　›';tag.onclick=()=>enter(i);$('#tags').append(tag)
+ return {stand:gate,tag,top:8.4,room:i}
+})
+const old=exhibits.slice()
+const shelves=group(hall),library=group(shelves)
+for(const side of [-1,1]){
+ for(let j=0;j<5;j++){
+ const shelf=group(library,side*9.7,0,18-j*7.9);shelf.rotation.y=-side*pi/2
+ box(shelf,wood,0,3.2,0,7.8,6.4,.48)
+ for(let y=0;y<6;y++){
+ box(shelf,bronze,0,y+.42,.42,7.8,.12,.48)
+ for(let k=0;k<29;k++){
+ const height=.53+Math.random()*.33
+ box(shelf,[green,ink,wood,0x6c2921,0x644735,bronze][(j+y+k*k+Math.floor(k/2))%6],-3.64+k*.26,.48+y+height/2,.4,.235,height,.36)
+ }
+ }
+ for(let x of [-3.8,0,3.8])box(shelf,gold,x,3.2,.65,.08,6.4,.1)
+ lamp(shelf,0,7.4,1)
+ }
+}
+batch(library)
+// Dekorasi dan warna disesuaikan dengan bidang belajar.
+const pennants=group(shelves)
+const furnishings=Array.from({length:3},()=>group(shelves))
+for(const s of [-1,1]){
+ const wing=group(furnishings[0],s*8,0,10)
+ for(let j=0;j<4;j++){
+  const globe=group(wing,0,0,-j*8)
+  cyl(globe,bronze,0,1.4,0,.09,2.8)
+  cyl(globe,gold,0,.12,0,.71,.2)
+  for(let a=0;a<4;a++)ring(globe,gold,0,3.3,0,.96,.035).rotation.y=a*pi/4
+  ball(globe,teal,0,3.3,0,.6)
+ }
+ for(let j=0;j<5;j++){
+ const table=group(furnishings[1],s*8,0,13-j*7.6)
+ cyl(table,wood,0,.7,0,.27,1.4,8)
+ cyl(table,bronze,0,1.41,0,1.05,.15,8)
+ for(let k=0;k<4;k++){
+ const volume=group(table,0,1.58+.23*k,0);volume.rotation.y=s*(.36+k*.24)
+ box(volume,ivory,0,0,0,1.2,.16,.86)
+ for(const y of [-.095,.095])box(volume,[green,wood,ink,bronze][k],0,y,0,1.27,.03,.91)
+ box(volume,gold,0,0,.44,1.26,.21,.032)
+ }
+ const vase=group(furnishings[2],s*8,0,12-j*7.5)
+ cyl(vase,green,0,.72,0,.52,1.4,12);cyl(vase,gold,0,1.38,0,.55,.1)
+ for(let k=0;k<13;k++){
+ const a=k*2.4,r=.76-Math.random()*.52
+ const leaf=ball(vase,k%2?0x377952:0x215440,Math.sin(a)*r,3-r,Math.cos(a)*r,1)
+ leaf.scale.set(.18,1.6-r,.21);leaf.rotation.set(.64*Math.cos(a),0,-.64*Math.sin(a))
+ }
+ }
+}
+furnishings.forEach(batch)
+function styleRoom(i){
+ furnishings.forEach((g,k)=>g.visible=k===[0,2,1,1,2,1,0,2,0,1,2,1][i])
+ pennants.traverse(o=>{if(o.material?.map){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}})
+ pennants.clear()
+ if(i<0)return
+ const [name,arabic,color]=rooms[i]
+ for(const s of [-1,1]){
+ const flag=group(pennants,s*5.4,0,1)
+ inscription(flag,name,arabic,color,6.35,0,5,2.75)
+ }
+}
+
+const extras=[[7],[5],[],[3],[],[],[],[4],[0,1,2,6,8],[],[],[]]
+let room=-1,active=portals
+const cache=new Map()
+function lessons(i){
+ if(cache.has(i))return cache.get(i)
+ const [name,ar,color,units]=rooms[i]
+ const list=units.map(([topic,source,...lines],j)=>{
+ const entries=lines.map(str=>str.split('|'))
+ const parts=entries.map(([arabic,title,body],k)=>[title,body,-1.38,2.52-k*.91,.16,arabic])
+ exhibit(topic,name+' · '+source,[0,-5.7,5.7][j],[10,5,5][j],parts,m=>{
+ box(m,bronze,0,1.6,0,3.22,3.17,.21)
+ box(m,ink,0,1.6,.11,3.14,3.09,.045)
+ for(const s of [-1,1]){
+ cyl(m,gold,s*1.62,1.59,0,.055,3.27)
+ ball(m,gold,s*1.62,3.27,0,.094)
+ }
+ entries.forEach(([arabic],k)=>inscription(m,arabic,'',color,2.52-k*.91,.15,2.56,.84))
+ })
+ return exhibits.at(-1)
+ })
+ extras[i].forEach((id,k)=>{
+ const obj=old[id];obj.stand.position.set(k%2?5:-5,0,-4-8*Math.floor(k/2));list.push(obj)
+ })
+ cache.set(i,list);return list
+}
+function item(parent,label,number,fn){
+ const b=document.createElement('button')
+ b.innerHTML='<small>'+number+'</small>'+label+'<span>↗</span>'
+ b.onclick=fn;parent.append(b)
+}
+function directory(){
+ const nav=$('nav');nav.replaceChildren()
+ if(room!==-1){
+ item(nav,'Kembali ke aula','◇',()=>enter(-1))
+ active.forEach((o,i)=>item(nav,o.name,'0'+(i+1),()=>openModel(exhibits.indexOf(o))))
+ const divider=document.createElement('small');divider.textContent='Pindah ruang';nav.append(divider)
+ }
+ rooms.forEach(([name],i)=>item(nav,name,String(i+1).padStart(2,'0'),()=>enter(i)))
+ $('dialog').scrollTop=0
+}
+function enter(i){
+ modal.close();reset();room=i
+ styleRoom(i);hub.visible=i===-1;shelves.visible=i!==-1
+ active=i===-1?portals:lessons(i)
+ for(const o of [...exhibits,...portals]){o.stand.visible=active.includes(o);o.tag.hidden=true}
+ $('#location').textContent=i===-1?'Aula utama':rooms[i][0]
+ $('#list').textContent=i===-1?'☷　12 Ruang':'☷　Materi'
+ $('#home').hidden=i===-1
+ $('#heading').textContent=i===-1?'Ruang belajar':rooms[i][0]
+ $('#count').textContent=i===-1?'Bayt Al-‘Ilm':active.length+' koleksi'
+ $('footer').textContent=i===-1?'Pilih pintu atau buka 12 Ruang':'Ketuk koleksi untuk membaca'
+ viewer.set(0,2.68,i===-1?26:18.7);yaw=0;pitch=.06;dirty=true
+ scene.fog.color.set(i===-1?0x132e39:rooms[i][2])
+ $('#flash').animate([{opacity:.85},{opacity:0}],{duration:520})
+ directory()
+}
+
 // Mode inspeksi memakai salinan model agar posisi pengunjung tetap tersimpan.
 const studio=group(scene),pivot=group(studio)
 studio.visible=false
@@ -329,9 +522,9 @@ const backdrop=texture(c=>{
 const fog=scene.fog,bg=scene.background,viewer=new T.Vector3(0,2.65,20)
 let dirty=true,sel,part=0,angle=0,tilt=0,drag,keys={},stick=new T.Vector2(),joyId,zoom=1
 const modal=$('dialog')
-$('#list').onclick=()=>{reset();modal.showModal()}
+$('#list').onclick=()=>{reset();modal.showModal();modal.scrollTop=0};$('#home').onclick=()=>enter(-1)
 $('#close').onclick=()=>modal.close()
-function reset(){keys={};stick.set(0,0);joyId=null;$('#stick').style.transform='';drag=null}
+function reset(){dirty=true;keys={};stick.set(0,0);joyId=null;$('#stick').style.transform='';drag=null}
 function openModel(i){
  modal.close();reset();sel=exhibits[i];hall.visible=false;studio.visible=true
  document.body.classList.add('focus');scene.background=backdrop;scene.fog=null
@@ -352,7 +545,7 @@ function choose(k){
  if(sel.name==="Ka’bah"&&part===3)angle=-.8
  if(sel.name==="Mimbar"&&part===2)tilt=.45
  const [title,body]=sel.parts[part]
- $('h2').textContent=title;$('p').textContent=body
+ $('#arabic').textContent=sel.parts[part][5]||''; $('h2').textContent=title;$('p').textContent=body
  for(const id of ['#pins','#dots'])Array.from($(id).children).forEach((b,i)=>b.classList.toggle('on',i===part))
  $('aside').scrollTop=0
 }
@@ -376,7 +569,7 @@ onkeydown=e=>{
  if(sel){if(e.key==='Escape')$('#back').click();else if(e.key==='ArrowRight')choose(part+1);else if(e.key==='ArrowLeft')choose(part-1)}
  else keys[e.key.toLowerCase()]=1
 }
-onkeyup=e=>keys[e.key.toLowerCase()]=0
+onkeyup=e=>{dirty=true;keys[e.key.toLowerCase()]=0}
 onblur=reset
 const joy=$('#joy')
 joy.onpointerdown=e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joy.onpointermove(e)}
@@ -386,7 +579,7 @@ joy.onpointermove=e=>{
  stick.set(e.clientX-b.x-r,e.clientY-b.y-r).divideScalar(r-24).clampLength(0,1)
  $('#stick').style.transform='translate('+stick.x*(r-24)+'px,'+stick.y*(r-24)+'px)'
 }
-joy.onlostpointercapture=e=>{if(e.pointerId===joyId){joyId=null;stick.set(0,0);$('#stick').style.transform=''}}
+joy.onlostpointercapture=e=>{if(e.pointerId===joyId){dirty=true;joyId=null;stick.set(0,0);$('#stick').style.transform=''}}
 let yaw=0,pitch=0
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,0]}
 canvas.onpointermove=e=>{
@@ -396,13 +589,14 @@ canvas.onpointermove=e=>{
  if(sel){angle+=dx*.011;tilt=T.MathUtils.clamp(tilt+dy*.009,-1.25,1.25)}
  else{yaw+=dx*.005;pitch=T.MathUtils.clamp(pitch+dy*.004,-1,1)}
 }
-canvas.onpointercancel=()=>drag=null
+canvas.onpointercancel=()=>{dirty=true;drag=null}
 canvas.onpointerup=e=>{
+ dirty=true
  if(drag&&drag[2]<7&&!sel){
  const ray=new T.Raycaster()
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
- let hit=ray.intersectObjects(exhibits.map(o=>o.stand),true).find(h=>h.object.material.map!==shadow)?.object
- if(hit){while(hit.parent!==hall)hit=hit.parent;openModel(exhibits.findIndex(o=>o.stand===hit))}
+ let hit=ray.intersectObjects(active.map(o=>o.stand),true).find(h=>h.object.material.map!==shadow)?.object
+ if(hit){while(hit&&!active.some(o=>o.stand===hit))hit=hit.parent;const o=active.find(a=>a.stand===hit);if(o){if(room===-1)enter(o.room);else openModel(exhibits.indexOf(o))}}
  }
  drag=null
 }
@@ -434,24 +628,32 @@ function inspect(dt){
 function walk(dt){
  v.set(stick.x+(keys.d||0)-(keys.a||0),0,stick.y+(keys.s||0)-(keys.w||0)).clampLength(0,1).multiplyScalar(dt*5.8).applyAxisAngle(new T.Vector3(0,1,0),yaw)
  for(const axis of ['x','z']){
- const prev=viewer[axis],limit=axis==='x'?16.4:28.5
+ const prev=viewer[axis],limit=axis==='x'?(room===-1?14.8:6.78):28.5
  viewer[axis]=T.MathUtils.clamp(prev+v[axis],-limit,limit)
- if(exhibits.some(({stand:s})=>Math.hypot(viewer.x-s.position.x,viewer.z-s.position.z)<2.87)||
+ if((room===-1&&Math.hypot(viewer.x,viewer.z-10)<3.55)||active.some(({stand:s})=>Math.hypot(viewer.x-s.position.x,viewer.z-s.position.z)<2.87)||
  Math.hypot(Math.abs(viewer.x)-12,viewer.z-Math.round(viewer.z/10)*10)<1.1)viewer[axis]=prev
+ }
+ if(room===-1){
+ for(const o of portals){
+ const local=o.stand.worldToLocal(viewer.clone())
+ if(Math.abs(local.x)<2&&local.z>0&&local.z<3.28){enter(o.room);break}
+ }
  }
  cam.position.copy(viewer);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
  const placed=[]
- for(const o of [...exhibits].sort((a,b)=>a.stand.position.distanceTo(viewer)-b.stand.position.distanceTo(viewer))){
- const pt=proj.copy(o.stand.position);pt.y=o.top
+ for(const o of [...active].sort((a,b)=>a.stand.position.distanceTo(viewer)-b.stand.position.distanceTo(viewer))){
+ const pt=proj.copy(o.stand.position);pt.y=o.top;if(room===-1&&pt.distanceTo(viewer)<10)pt.y=3.3
  const dist=pt.distanceTo(viewer),[x,y]=project(o.tag,pt)
- o.tag.hidden=dist>21||pt.z>1||pt.z<0||x<56||x>innerWidth-56||y<90||y>innerHeight-64||placed.some(([a,b])=>Math.abs(a-x)<128&&Math.abs(b-y)<64)
+ o.tag.hidden=dist>23||pt.z>1||pt.z<0||x<56||x>innerWidth-56||y<90||y>innerHeight-64||placed.some(([a,b])=>Math.abs(a-x)<128&&Math.abs(b-y)<64)
  if(!o.tag.hidden)placed.push([x,y])
  }
 }
+enter(-1)
 renderer.setAnimationLoop(()=>{
  const dt=Math.min(clock.getDelta(),.08)
  if(!dirty&&!stick.lengthSq()&&!Object.values(keys).some(Boolean)&&(!sel||Math.abs(angle-pivot.rotation.y)+Math.abs(tilt-pivot.rotation.x)+Math.abs(1-zoom)<.001))return
  dirty=false
  if(sel)inspect(dt);else walk(dt)
+ marble.visible=!(innerWidth<850&&(stick.lengthSq()>0||drag||Object.values(keys).some(Boolean)))
  renderer.render(scene,cam)
 })
